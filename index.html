@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interactive Image Gallery</title>
+    <style>
+        :root {
+            --primary-color: #333;
+            --accent-color: #ff4757;
+            --bg-color: #f1f2f6;
+            --card-bg: #fff;
+            --transition: all 0.3s ease-in-out;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--primary-color);
+            padding: 2rem;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        header h1 {
+            margin-bottom: 1rem;
+        }
+
+        /* Filter Buttons */
+        .filter-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 2rem;
+        }
+
+        .filter-btn {
+            padding: 8px 20px;
+            border: none;
+            background-color: #fff;
+            color: var(--primary-color);
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: 600;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            transition: var(--transition);
+        }
+
+        .filter-btn.active, .filter-btn:hover {
+            background-color: var(--accent-color);
+            color: white;
+        }
+
+        /* Gallery Grid */
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 20px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .gallery-item {
+            background-color: var(--card-bg);
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        /* Hover Effects */
+        .gallery-item:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.2);
+        }
+
+        .img-container {
+            overflow: hidden;
+            position: relative;
+            aspect-ratio: 4 / 3;
+        }
+
+        .gallery-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: var(--transition);
+        }
+
+        .gallery-item:hover img {
+            transform: scale(1.08);
+        }
+
+        .item-info {
+            padding: 15px;
+        }
+
+        .item-info h3 {
+            font-size: 1.1rem;
+            text-transform: capitalize;
+        }
+
+        /* Lightbox Layout */
+        .lightbox {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.9);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.4s ease;
+            z-index: 1000;
+        }
+
+        .lightbox.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .lightbox-content {
+            position: relative;
+            max-width: 85%;
+            max-height: 80vh;
+        }
+
+        .lightbox-img {
+            max-width: 100%;
+            max-height: 80vh;
+            border-radius: 4px;
+            box-shadow: 0 0 20px rgba(0,0,0,0.5);
+        }
+
+        /* Lightbox Controls */
+        .close-btn {
+            position: absolute;
+            top: -40px;
+            right: 0;
+            color: white;
+            font-size: 30px;
+            cursor: pointer;
+            background: none;
+            border: none;
+        }
+
+        .nav-btn {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            background: rgba(255,255,255,0.2);
+            color: white;
+            border: none;
+            padding: 15px;
+            font-size: 24px;
+            cursor: pointer;
+            border-radius: 50%;
+            transition: var(--transition);
+        }
+
+        .nav-btn:hover {
+            background: rgba(255,255,255,0.4);
+        }
+
+        .prev-btn { left: -60px; }
+        .next-btn { right: -60px; }
+
+        /* Responsive Lightbox Adjustments */
+        @media (max-width: 768px) {
+            .nav-btn {
+                padding: 10px;
+                font-size: 18px;
+            }
+            .prev-btn { left: -40px; }
+            .next-btn { right: -40px; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Dynamic Media Gallery</h1>
+        <p>Filter by category and click an image to expand</p>
+    </header>
+
+    <div class="filter-buttons">
+        <button class="filter-btn active" data-filter="all">All</button>
+        <button class="filter-btn" data-filter="nature">Nature</button>
+        <button class="filter-btn" data-filter="architecture">Architecture</button>
+        <button class="filter-btn" data-filter="animals">Animals</button>
+    </div>
+
+    <div class="gallery-grid" id="gallery">
+        <div class="gallery-item" data-category="nature">
+            <div class="img-container">
+                <img src="https://picsum.photos/id/10/800/600" alt="Mountain Lake">
+            </div>
+            <div class="item-info"><h3>Mountain Lake</h3></div>
+        </div>
+        <div class="gallery-item" data-category="nature">
+            <div class="img-container">
+                <img src="https://picsum.photos/id/15/800/600" alt="Green Waterfall">
+            </div>
+            <div class="item-info"><h3>Green Waterfall</h3></div>
+        </div>
+
+        <div class="gallery-item" data-category="architecture">
+            <div class="img-container">
+                <img src="https://picsum.photos/id/1011/800/600" alt="Classic Bay Window">
+            </div>
+            <div class="item-info"><h3>Classic Bay Window</h3></div>
+        </div>
+        <div class="gallery-item" data-category="architecture">
+            <div class="img-container">
+                <img src="https://picsum.photos/id/1031/800/600" alt="Old Modern Architecture">
+            </div>
+            <div class="item-info"><h3>Old Modern Structure</h3></div>
+        </div>
+
+        <div class="gallery-item" data-category="animals">
+            <div class="img-container">
+                <img src="https://picsum.photos/id/1025/800/600" alt="Cute Pug">
+            </div>
+            <div class="item-info"><h3>Cute Pug</h3></div>
+        </div>
+        <div class="gallery-item" data-category="animals">
+            <div class="img-container">
+                <img src="https://picsum.photos/id/1074/800/600" alt="Wild Lioness">
+            </div>
+            <div class="item-info"><h3>Wild Lioness</h3></div>
+        </div>
+    </div>
+
+    <div class="lightbox" id="lightbox">
+        <div class="lightbox-content">
+            <button class="close-btn" id="close-btn">&times;</button>
+            <button class="nav-btn prev-btn" id="prev-btn">&#10094;</button>
+            <img src="" alt="Popup Image" class="lightbox-img" id="lightbox-img">
+            <button class="nav-btn next-btn" id="next-btn">&#10095;</button>
+        </div>
+    </div>
+
+    <script>
+        // DOM Elements
+        const filterBtns = document.querySelectorAll('.filter-btn');
+        const galleryItems = document.querySelectorAll('.gallery-item');
+        const lightbox = document.getElementById('lightbox');
+        const lightboxImg = document.getElementById('lightbox-img');
+        const closeBtn = document.getElementById('close-btn');
+        const prevBtn = document.getElementById('prev-btn');
+        const nextBtn = document.getElementById('next-btn');
+
+        let activeItems = [...galleryItems]; // Tracks currently filtered/visible images
+        let currentIndex = 0;
+
+        // --- FILTER FUNCTIONALITY ---
+        filterBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                // Toggle Active Button Class
+                document.querySelector('.filter-btn.active').classList.remove('active');
+                btn.classList.add('active');
+
+                const filterValue = btn.getAttribute('data-filter');
+                activeItems = []; // Reset active list
+
+                galleryItems.forEach(item => {
+                    const itemCategory = item.getAttribute('data-category');
+                    
+                    if (filterValue === 'all' || filterValue === itemCategory) {
+                        item.style.display = 'block';
+                        activeItems.push(item); // Build the visible list for Lightbox navigation
+                    } else {
+                        item.style.display = 'none';
+                    }
+                });
+            });
+        });
+
+        // --- LIGHTBOX FUNCTIONALITY ---
+        function openLightbox(index) {
+            currentIndex = index;
+            const imgSrc = activeItems[currentIndex].querySelector('img').src;
+            lightboxImg.src = imgSrc;
+            lightbox.classList.add('active');
+        }
+
+        function closeLightbox() {
+            lightbox.classList.remove('active');
+        }
+
+        function showNext() {
+            currentIndex = (currentIndex + 1) % activeItems.length;
+            lightboxImg.src = activeItems[currentIndex].querySelector('img').src;
+        }
+
+        function showPrev() {
+            currentIndex = (currentIndex - 1 + activeItems.length) % activeItems.length;
+            lightboxImg.src = activeItems[currentIndex].querySelector('img').src;
+        }
+
+        // Event Listeners for Lightbox
+        galleryItems.forEach(item => {
+            item.addEventListener('click', () => {
+                // Find current item's index inside the filtered 'activeItems' array
+                const index = activeItems.indexOf(item);
+                if(index !== -1) openLightbox(index);
+            });
+        });
+
+        closeBtn.addEventListener('click', closeLightbox);
+        nextBtn.addEventListener('click', (e) => { e.stopPropagation(); showNext(); });
+        prevBtn.addEventListener('click', (e) => { e.stopPropagation(); showPrev(); });
+
+        // Close lightbox when clicking outside the image
+        lightbox.addEventListener('click', (e) => {
+            if (e.target === lightbox) closeLightbox();
+        });
+
+        // Keyboard Navigation Support
+        document.addEventListener('keydown', (e) => {
+            if (!lightbox.classList.contains('active')) return;
+            if (e.key === 'Escape') closeLightbox();
+            if (e.key === 'ArrowRight') showNext();
+            if (e.key === 'ArrowLeft') showPrev();
+        });
+    </script>
+</body>
+</html>
